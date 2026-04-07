@@ -35,6 +35,7 @@ func main() {
 		})
 	})
 
+	r.Get("/", handlers.ListTournaments)
 	r.Post("/tournaments", handlers.CreateTournament)
 
 	log.Println("Server starting on :8080")
