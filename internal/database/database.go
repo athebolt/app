@@ -14,7 +14,7 @@ var DB *gorm.DB
 // Switching to Postgres later only requires changing the driver here.
 func Init() {
 	var err error
-	DB, err = gorm.Open(sqlite.Open("puttpro.db"), &gorm.Config{})
+	DB, err = gorm.Open(sqlite.Open("opentaikai.db"), &gorm.Config{})
 	if err != nil {
 		log.Fatal("Failed to connect to database:", err)
 	}
