@@ -8,6 +8,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/opentaikai/app/internal/database"
+	"github.com/opentaikai/app/internal/handlers"
 	"github.com/opentaikai/app/internal/models"
 )
 
@@ -33,6 +34,8 @@ func main() {
 			"Tournaments": tournaments,
 		})
 	})
+
+	r.Post("/tournaments", handlers.CreateTournament)
 
 	log.Println("Server starting on :8080")
 	log.Fatal(http.ListenAndServe(":8080", r))
