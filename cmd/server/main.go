@@ -17,8 +17,6 @@ func main() {
 	database.Init()
 
 	r := chi.NewRouter()
-
-	// Professional middleware stack
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.RealIP)
@@ -35,6 +33,8 @@ func main() {
 		})
 	})
 
+	// LoadAndSave automatically handles session cookies for every request
+	r.Use(database.SessionManager.LoadAndSave)
 	r.Get("/", handlers.ListTournaments)
 	r.Post("/tournaments", handlers.CreateTournament)
 
