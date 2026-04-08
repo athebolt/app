@@ -31,3 +31,13 @@ func RegisterOrganizer(w http.ResponseWriter, r *http.Request) {
 	// 4. Redirect to login or set session
 	http.Redirect(w, r, "/login", http.StatusSeeOther)
 }
+
+// HandleLogout clears the session and redirects to register
+func HandleLogout(w http.ResponseWriter, r *http.Request) {
+	err := database.SessionManager.Destroy(r.Context())
+	if err != nil {
+		http.Error(w, "Could not log out", http.StatusInternalServerError)
+		return
+	}
+	http.Redirect(w, r, "/register", http.StatusSeeOther)
+}
