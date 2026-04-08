@@ -13,6 +13,10 @@
         <div class="container mx-auto font-bold text-xl text-green-500">
             OpenTaikai
         </div>
+        <div class="flex gap-4 items-center">
+            <a href="/" class="text-sm hover:text-green-500">Dashboard</a>
+            <a href="/logout" class="text-sm text-red-400 hover:text-red-500">Logout</a>
+        </div>
     </nav>
     <main class="container mx-auto p-6">
         {{template "content" .}}
