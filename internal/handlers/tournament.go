@@ -57,6 +57,7 @@ func ListTournaments(w http.ResponseWriter, r *http.Request) {
 	// Prepare data for the template
 	data := map[string]interface{}{
 		"Tournaments": tournaments,
+		"IsLoggedIn":  true,
 	}
 
 	// Render templates
