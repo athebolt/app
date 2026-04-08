@@ -57,3 +57,39 @@ func HandleRegister(w http.ResponseWriter, r *http.Request) {
 
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
+
+// ShowLogin displays the login form to the user.
+func ShowLogin(w http.ResponseWriter, r *http.Request) {
+	tmpl, err := template.ParseFiles("templates/layout.html", "templates/login.html")
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	tmpl.ExecuteTemplate(w, "layout", nil)
+}
+
+// HandleLogin authenticates the user and starts a session.
+func HandleLogin(w http.ResponseWriter, r *http.Request) {
+	email := r.FormValue("email")
+	password := r.FormValue("password")
+
+	var user models.User
+	// Look up user by email
+	if err := database.DB.Where("email = ?", email).First(&user).Error; err != nil {
+		http.Error(w, "Invalid email or password", http.StatusUnauthorized)
+		return
+	}
+
+	// Verify the password hash
+	err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password))
+	if err != nil {
+		http.Error(w, "Invalid email or password", http.StatusUnauthorized)
+		return
+	}
+
+	// Store user info in the session
+	database.SessionManager.Put(r.Context(), "userID", user.ID)
+	database.SessionManager.Put(r.Context(), "organizationID", user.OrganizationID)
+
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
