@@ -18,7 +18,11 @@ func InitSession() {
 	SessionManager.Cookie.SameSite = 3   // Strict
 	SessionManager.Cookie.Secure = false // Set to true in production with HTTPS
 
-	// Use our GORM DB to store session data
+	if DB == nil {
+		log.Fatal("Database must be initialized before SessionStore")
+	}
+
+	// Use GORM DB to store session data
 	store, err := gormstore.New(DB)
 	if err != nil {
 		log.Fatal("Failed to initialize session store:", err)
