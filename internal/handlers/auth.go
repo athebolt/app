@@ -1,36 +1,13 @@
 package handlers
 
 import (
+	"html/template"
 	"net/http"
 
 	"github.com/opentaikai/app/internal/database"
 	"github.com/opentaikai/app/internal/models"
 	"golang.org/x/crypto/bcrypt"
 )
-
-func RegisterOrganizer(w http.ResponseWriter, r *http.Request) {
-	// 1. Create Organization first
-	org := models.Organization{
-		Name: r.FormValue("club_name"),
-		Slug: r.FormValue("club_slug"),
-	}
-	database.DB.Create(&org)
-
-	// 2. Hash Password
-	hashedPassword, _ := bcrypt.GenerateFromPassword([]byte(r.FormValue("password")), 12)
-
-	// 3. Create User linked to Org
-	user := models.User{
-		Email:          r.FormValue("email"),
-		Password:       string(hashedPassword),
-		Role:           models.RoleOrganizer,
-		OrganizationID: org.ID,
-	}
-	database.DB.Create(&user)
-
-	// 4. Redirect to login or set session
-	http.Redirect(w, r, "/login", http.StatusSeeOther)
-}
 
 // HandleLogout clears the session and redirects to register
 func HandleLogout(w http.ResponseWriter, r *http.Request) {
@@ -40,4 +17,43 @@ func HandleLogout(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	http.Redirect(w, r, "/register", http.StatusSeeOther)
+}
+
+// ShowRegister displays the signup page for new organizations.
+func ShowRegister(w http.ResponseWriter, r *http.Request) {
+	tmpl, err := template.ParseFiles("templates/layout.html", "templates/register.html")
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	tmpl.ExecuteTemplate(w, "layout", nil)
+}
+
+// HandleRegister processes the registration of a new club and its first user.
+func HandleRegister(w http.ResponseWriter, r *http.Request) {
+	// Create the Organization
+	org := models.Organization{
+		Name: r.FormValue("organization_name"),
+		Slug: r.FormValue("organization_name"), // Simple slug logic for MVP
+	}
+	database.DB.Create(&org)
+
+	// Hash the user's password
+	password := r.FormValue("password")
+	hashedPassword, _ := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+
+	// Create the User (assigned as Organizer)
+	user := models.User{
+		Email:          r.FormValue("email"),
+		Password:       string(hashedPassword),
+		Role:           models.RoleOrganizer,
+		OrganizationID: org.ID,
+	}
+	database.DB.Create(&user)
+
+	// Set the session to log them in immediately
+	database.SessionManager.Put(r.Context(), "userID", user.ID)
+	database.SessionManager.Put(r.Context(), "organizationID", org.ID)
+
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
