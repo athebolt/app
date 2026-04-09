@@ -27,11 +27,7 @@ func ShowRegister(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := map[string]interface{}{
-		"IsLoggedIn": false,
-	}
-
-	tmpl.ExecuteTemplate(w, "layout", data)
+	tmpl.ExecuteTemplate(w, "layout", TmplData(r, nil))
 }
 
 // HandleRegister processes the registration of a new club and its first user.
@@ -71,11 +67,7 @@ func ShowLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := map[string]interface{}{
-		"IsLoggedIn": false,
-	}
-
-	tmpl.ExecuteTemplate(w, "layout", data)
+	tmpl.ExecuteTemplate(w, "layout", TmplData(r, nil))
 }
 
 // HandleLogin authenticates the user and starts a session.

@@ -54,11 +54,10 @@ func ListTournaments(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Prepare data for the template
-	data := map[string]interface{}{
+	// Prepare and render
+	data := TmplData(r, map[string]interface{}{
 		"Tournaments": tournaments,
-		"IsLoggedIn":  true,
-	}
+	})
 
 	// Render templates
 	tmpl, err := template.ParseFiles("templates/layout.html", "templates/index.html")
