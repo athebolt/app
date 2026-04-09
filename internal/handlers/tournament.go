@@ -10,14 +10,29 @@ import (
 
 // CreateTournament handles the POST request from the HTMX form.
 func CreateTournament(w http.ResponseWriter, r *http.Request) {
-	// 1. Parse form data
+	// Get Org ID from session
+	val := database.SessionManager.Get(r.Context(), "organizationID")
+	var orgID uint
+	if val != nil {
+		switch v := val.(type) {
+		case uint:
+			orgID = v
+		case int:
+			orgID = uint(v)
+		case float64:
+			orgID = uint(v)
+		}
+	}
+
+	// Parse form data
 	name := r.FormValue("name")
 	location := r.FormValue("location")
 
 	// 2. Save to database
 	tournament := models.Tournament{
-		Name:     name,
-		Location: location,
+		Name:           name,
+		Location:       location,
+		OrganizationID: orgID,
 	}
 	database.DB.Create(&tournament)
 
@@ -34,9 +49,13 @@ func ListTournaments(w http.ResponseWriter, r *http.Request) {
 
 	var orgID uint
 	if val != nil {
-		// Handle type assertion safely
-		if id, ok := val.(uint); ok {
-			orgID = id
+		switch v := val.(type) {
+		case uint:
+			orgID = v
+		case int:
+			orgID = uint(v)
+		case float64:
+			orgID = uint(v)
 		}
 	}
 

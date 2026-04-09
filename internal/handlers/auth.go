@@ -92,8 +92,8 @@ func HandleLogin(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Store user info in the session
-	database.SessionManager.Put(r.Context(), "userID", user.ID)
-	database.SessionManager.Put(r.Context(), "organizationID", user.OrganizationID)
+	database.SessionManager.Put(r.Context(), "userID", uint(user.ID))
+	database.SessionManager.Put(r.Context(), "organizationID", uint(user.OrganizationID))
 
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
