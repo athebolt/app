@@ -13,9 +13,12 @@ func TmplData(r *http.Request, extra map[string]interface{}) map[string]interfac
 		extra = make(map[string]interface{})
 	}
 
-	// Check if user is logged in via session
+	// Auth status
 	val := database.SessionManager.Get(r.Context(), "userID")
 	extra["IsLoggedIn"] = (val != nil)
+
+	// Flash Message: Pop retrieves the value and then removes it from the session
+	extra["Flash"] = database.SessionManager.PopString(r.Context(), "flash")
 
 	return extra
 }

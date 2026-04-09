@@ -16,7 +16,8 @@ func HandleLogout(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Could not log out", http.StatusInternalServerError)
 		return
 	}
-	http.Redirect(w, r, "/register", http.StatusSeeOther)
+	database.SessionManager.Put(r.Context(), "flash", "You have been logged out.")
+	http.Redirect(w, r, "/login", http.StatusSeeOther)
 }
 
 // ShowRegister displays the signup page for new organizations.
@@ -55,6 +56,7 @@ func HandleRegister(w http.ResponseWriter, r *http.Request) {
 	// Set the session to log them in immediately
 	database.SessionManager.Put(r.Context(), "userID", user.ID)
 	database.SessionManager.Put(r.Context(), "organizationID", org.ID)
+	database.SessionManager.Put(r.Context(), "flash", "Welcome to OpenTaikai! Your club has been registered.")
 
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
