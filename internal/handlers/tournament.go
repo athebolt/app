@@ -77,18 +77,18 @@ func ListTournaments(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// If no orgID, redirect to register.
-	if orgID == 0 {
-		http.Redirect(w, r, "/register", http.StatusSeeOther)
-		return
-	}
-
-	// Scoped query: Only show tournaments for this organization
 	var tournaments []models.Tournament
-	result := database.DB.Where("organization_id = ?", orgID).Order("start_time asc").Find(&tournaments)
-	if result.Error != nil {
-		http.Error(w, "Database error", http.StatusInternalServerError)
-		return
+	var templateName string
+
+	// If no orgID, redirect to register.
+	if orgID != 0 {
+		// LOGGED IN: Show organization's private dashboard
+		database.DB.Where("organization_id = ?", orgID).Order("start_time asc").Find(&tournaments)
+		templateName = "index.html" // Your existing dashboard template
+	} else {
+		// VISITOR: Show only public tournaments from everyone
+		database.DB.Where("is_public = ?", true).Order("start_time asc").Find(&tournaments)
+		templateName = "explore.html" // The visitor view we designed
 	}
 
 	// Prepare and render
@@ -97,13 +97,17 @@ func ListTournaments(w http.ResponseWriter, r *http.Request) {
 	})
 
 	// Render templates
-	tmpl, err := template.ParseFiles("templates/layout.html", "templates/index.html")
+	tmpl, err := template.ParseFiles(
+		"templates/layout.html",
+		"templates/"+templateName,
+		"templates/partials/tournament-card.html")
 	if err != nil {
 		http.Error(w, "Template parsing error: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 
 	err = tmpl.ExecuteTemplate(w, "layout", data)
+
 	if err != nil {
 		http.Error(w, "Template execution error: "+err.Error(), http.StatusInternalServerError)
 		return
