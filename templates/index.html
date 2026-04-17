@@ -21,6 +21,15 @@
         <input type="checkbox" name="is_public" id="is_public" value="true" class="w-4 h-4 accent-green-500">
         <label for="is_public" class="text-sm text-gray-300">Make this tournament public</label>
     </div>
+    <div class="grid grid-cols-2 gap-4">
+    <input type="number" name="entry_fee" placeholder="Entry Fee (e.g. 500)" class="bg-gray-900 border border-gray-700 p-2 rounded text-white">
+    <input type="number" name="prize_pool" placeholder="Prize Pool" class="bg-gray-900 border border-gray-700 p-2 rounded text-white">
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+        <input type="number" name="max_participants" placeholder="Max Participants" class="bg-gray-900 border border-gray-700 p-2 rounded text-white">
+        <input type="text" name="contact_info" placeholder="Contact (Email/Phone)" class="bg-gray-900 border border-gray-700 p-2 rounded text-white">
+    </div>
+    <textarea name="description" placeholder="Tournament Rules/Description" class="w-full bg-gray-900 border border-gray-700 p-2 rounded text-white h-24"></textarea>
     <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded font-bold transition-colors">
         Create
     </button>
