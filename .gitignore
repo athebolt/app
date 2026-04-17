@@ -34,3 +34,6 @@ go.work.sum
 # database
 *.db
 *.sqlite
+
+/bin/
+/build/
