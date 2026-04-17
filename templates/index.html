@@ -34,27 +34,3 @@
     {{end}}
 </div>
 {{end}}
-
-{{define "tournament-card"}}
-<div class="bg-gray-800 p-4 rounded shadow border border-gray-700 relative mb-4">
-    {{if .IsPublic}}
-        <span class="absolute top-2 right-2 bg-green-900 text-green-300 text-[10px] px-2 py-0.5 rounded-full border border-green-500 font-bold uppercase">
-            Public
-        </span>
-    {{end}}
-
-    <h3 class="font-bold text-lg text-white">{{.Name}}</h3>
-    
-    <div class="text-sm text-gray-400 mt-1">
-        <span class="block"><strong>City:</strong> {{.Location}}</span>
-        <span class="block text-gray-500 text-xs italic">{{.Address}}</span>
-    </div>
-
-    <div class="mt-4 flex justify-between items-center border-t border-gray-700 pt-2">
-        <span class="text-green-500 text-sm font-mono">
-            {{.StartTime.Format "Jan 02, 2006 at 15:04"}}
-        </span>
-        <span class="text-gray-500 text-[10px] uppercase">{{.Status}}</span>
-    </div>
-</div>
-{{end}}
