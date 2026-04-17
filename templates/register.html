@@ -1,0 +1,38 @@
+{{define "content"}}
+<div class="max-w-md mx-auto bg-gray-800 p-8 rounded-lg shadow-lg border border-gray-700">
+    <h1 class="text-2xl font-bold mb-6 text-center text-green-500">Register Your Club</h1>
+    
+    <form action="/register" method="POST" class="space-y-4">
+        <div>
+            <label class="block text-sm font-medium mb-1 text-gray-300">Club or Organization Name</label>
+            <input type="text" name="organization_name" required 
+                   class="w-full bg-gray-900 border border-gray-700 p-2 rounded focus:border-green-500 outline-none text-white transition-colors"
+                   placeholder="e.g. Pine Valley Golf Club">
+        </div>
+
+        <hr class="border-gray-700 my-6">
+
+        <div>
+            <label class="block text-sm font-medium mb-1 text-gray-300">Admin Email Address</label>
+            <input type="email" name="email" required 
+                   class="w-full bg-gray-900 border border-gray-700 p-2 rounded focus:border-green-500 outline-none text-white transition-colors"
+                   placeholder="admin@example.com">
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium mb-1 text-gray-300">Password</label>
+            <input type="password" name="password" required 
+                   class="w-full bg-gray-900 border border-gray-700 p-2 rounded focus:border-green-500 outline-none text-white transition-colors"
+                   placeholder="••••••••">
+        </div>
+
+        <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded font-bold transition-colors mt-4">
+            Create Account & Organization
+        </button>
+    </form>
+
+    <p class="mt-6 text-center text-sm text-gray-400">
+        Already have an account? <a href="/login" class="text-green-500 hover:underline">Log in</a>
+    </p>
+</div>
+{{end}}

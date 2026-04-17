@@ -1,0 +1,111 @@
+package handlers
+
+import (
+	"html/template"
+	"net/http"
+	"time"
+
+	"github.com/opentaikai/app/internal/database"
+	"github.com/opentaikai/app/internal/models"
+)
+
+// CreateTournament handles the POST request from the HTMX form.
+func CreateTournament(w http.ResponseWriter, r *http.Request) {
+	// Get Org ID from session
+	val := database.SessionManager.Get(r.Context(), "organizationID")
+	var orgID uint
+	if val != nil {
+		switch v := val.(type) {
+		case uint:
+			orgID = v
+		case int:
+			orgID = uint(v)
+		case float64:
+			orgID = uint(v)
+		}
+	}
+	valUser := database.SessionManager.Get(r.Context(), "userID")
+	var userID uint
+	if valUser != nil {
+		if id, ok := valUser.(uint); ok {
+			userID = id
+		}
+	}
+
+	// Parse form data
+	name := r.FormValue("name")
+	location := r.FormValue("location")
+	// Parse the datetime string from the HTML input
+	layout := "2006-01-02T15:04"
+	startTime, err := time.Parse(layout, r.FormValue("start_time"))
+	if err != nil {
+		startTime = time.Now() // Fallback if parsing fails
+	}
+
+	// Save to database
+	tournament := models.Tournament{
+		Name:           name,
+		Location:       location,
+		Address:        r.FormValue("address"),
+		StartTime:      startTime,
+		IsPublic:       r.FormValue("is_public") == "true",
+		OrganizationID: orgID,
+		CreatedBy:      userID,
+	}
+	database.DB.Create(&tournament)
+
+	// Return ONLY the tournament card fragment
+	// This prevents reloading the whole page.
+	tmpl := template.Must(template.ParseFiles("templates/index.html"))
+	tmpl.ExecuteTemplate(w, "tournament-card", tournament)
+}
+
+// ListTournaments fetches tournaments for the user's organization and renders the dashboard.
+func ListTournaments(w http.ResponseWriter, r *http.Request) {
+	// Retrieve the Org ID from the session
+	val := database.SessionManager.Get(r.Context(), "organizationID")
+
+	var orgID uint
+	if val != nil {
+		switch v := val.(type) {
+		case uint:
+			orgID = v
+		case int:
+			orgID = uint(v)
+		case float64:
+			orgID = uint(v)
+		}
+	}
+
+	// If no orgID, redirect to register.
+	if orgID == 0 {
+		http.Redirect(w, r, "/register", http.StatusSeeOther)
+		return
+	}
+
+	// Scoped query: Only show tournaments for this organization
+	var tournaments []models.Tournament
+	result := database.DB.Where("organization_id = ?", orgID).Order("start_time asc").Find(&tournaments)
+	if result.Error != nil {
+		http.Error(w, "Database error", http.StatusInternalServerError)
+		return
+	}
+
+	// Prepare and render
+	data := TmplData(r, map[string]interface{}{
+		"Tournaments": tournaments,
+	})
+
+	// Render templates
+	tmpl, err := template.ParseFiles("templates/layout.html", "templates/index.html")
+	if err != nil {
+		http.Error(w, "Template parsing error: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	err = tmpl.ExecuteTemplate(w, "layout", data)
+	if err != nil {
+		http.Error(w, "Template execution error: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+}
