@@ -2,6 +2,12 @@
 <div class="max-w-md mx-auto bg-gray-800 p-8 rounded-lg shadow-lg border border-gray-700">
     <h1 class="text-2xl font-bold mb-6 text-center text-green-500">Login to Putt-Pro</h1>
     
+    {{if .Error}}
+        <div class="bg-red-900/50 border border-red-500 text-red-200 p-3 rounded mb-4 text-sm">
+            {{.Error}}
+        </div>
+    {{end}}
+
     <form action="/login" method="POST" class="space-y-4">
         <div>
             <label class="block text-sm font-medium mb-1 text-gray-300">Email Address</label>

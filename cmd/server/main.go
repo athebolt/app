@@ -23,6 +23,7 @@ func main() {
 	r.Use(database.SessionManager.LoadAndSave)
 
 	// Application Routes
+	r.Get("/", handlers.ListTournaments)
 	r.Get("/register", handlers.ShowRegister)
 	r.Post("/register", handlers.HandleRegister)
 	r.Get("/login", handlers.ShowLogin)
@@ -32,7 +33,6 @@ func main() {
 	// Protected Routes (Require Login)
 	r.Group(func(r chi.Router) {
 		r.Use(handlers.RequireAuth)
-		r.Get("/", handlers.ListTournaments)
 		r.Post("/tournaments", handlers.CreateTournament)
 		r.Get("/logout", handlers.HandleLogout)
 	})

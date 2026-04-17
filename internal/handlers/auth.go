@@ -87,7 +87,20 @@ func HandleLogin(w http.ResponseWriter, r *http.Request) {
 	// Verify the password hash
 	err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password))
 	if err != nil {
-		http.Error(w, "Invalid email or password", http.StatusUnauthorized)
+		// Prepare data with the error message
+		data := TmplData(r, map[string]interface{}{
+			"Error": "Invalid email or password",
+		})
+
+		// Re-render the login page WITH the layout
+		tmpl, err := template.ParseFiles("templates/layout.html", "templates/login.html")
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		// Execute "layout" so the user sees the header, footer, and CSS
+		tmpl.ExecuteTemplate(w, "layout", data)
 		return
 	}
 
