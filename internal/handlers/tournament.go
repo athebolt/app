@@ -3,6 +3,7 @@ package handlers
 import (
 	"html/template"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/opentaikai/app/internal/database"
@@ -42,15 +43,24 @@ func CreateTournament(w http.ResponseWriter, r *http.Request) {
 		startTime = time.Now() // Fallback if parsing fails
 	}
 
+	entryFee, _ := strconv.Atoi(r.FormValue("entry_fee"))
+	prizePool, _ := strconv.Atoi(r.FormValue("prize_pool"))
+	maxParts, _ := strconv.Atoi(r.FormValue("max_participants"))
+
 	// Save to database
 	tournament := models.Tournament{
-		Name:           name,
-		Location:       location,
-		Address:        r.FormValue("address"),
-		StartTime:      startTime,
-		IsPublic:       r.FormValue("is_public") == "true",
-		OrganizationID: orgID,
-		CreatedBy:      userID,
+		Name:            name,
+		Location:        location,
+		Address:         r.FormValue("address"),
+		StartTime:       startTime,
+		IsPublic:        r.FormValue("is_public") == "true",
+		EntryFee:        entryFee,
+		PrizePool:       prizePool,
+		MaxParticipants: maxParts,
+		ContactInfo:     r.FormValue("contact_info"),
+		Description:     r.FormValue("description"),
+		OrganizationID:  orgID,
+		CreatedBy:       userID,
 	}
 	database.DB.Create(&tournament)
 
