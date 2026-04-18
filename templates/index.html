@@ -3,7 +3,11 @@
     <h1 class="text-2xl font-bold">Tournaments</h1>
 </div>
 
-<form hx-post="/tournaments" hx-target="#tournament-list" hx-swap="afterbegin" class="bg-gray-800 p-6 rounded-lg border border-gray-700 mb-8 space-y-4">
+<form hx-post="/tournaments"
+      hx-target="#tournament-list"
+      hx-swap="afterbegin"
+      hx-on::after-request="if(event.detail.successful) this.reset()"
+      class="bg-gray-800 p-6 rounded-lg border border-gray-700 mb-8 space-y-4">
     <h2 class="text-xl font-bold text-white mb-4">Create New Tournament</h2>
     
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -48,8 +52,11 @@
         <label for="is_public" class="text-gray-300 text-sm italic">List this tournament on the public Explore page</label>
     </div>
 
-    <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 rounded transition-colors">
-        Create Tournament
+    <button type="submit"
+            hx-disabled-element="self"
+            class="w-full bg-green-600 hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-2 rounded transition-colors">
+        <span class="htmx-indicator-none">Create Tournament</span>
+        <span class="htmx-indicator">Creating...</span>
     </button>
 </form>
 
