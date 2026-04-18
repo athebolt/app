@@ -3,35 +3,53 @@
     <h1 class="text-2xl font-bold">Tournaments</h1>
 </div>
 
-<form hx-post="/tournaments" 
-      hx-target="#tournament-list" 
-      hx-swap="afterbegin" 
-      class="bg-gray-800 p-6 rounded-lg border border-gray-700 mb-8 flex flex-col md:flex-row gap-4">
-    <input type="text" name="name" placeholder="Tournament Name" required
-        class="bg-gray-900 border border-gray-700 p-2 rounded flex-1 focus:border-green-500 outline-none">
-    <input type="text" name="location" placeholder="Location"
-        class="bg-gray-900 border border-gray-700 p-2 rounded flex-1 focus:border-green-500 outline-none">
-    <input type="text" name="address" placeholder="Full Address" 
-        class="bg-gray-900 border border-gray-700 p-2 rounded col-span-2">
-    <div class="flex flex-col">
-         <label class="text-xs text-gray-400 mb-1">Start Date & Time</label>
-         <input type="datetime-local" name="start_time" required class="bg-gray-900 border border-gray-700 p-2 rounded text-white">
+<form hx-post="/tournaments" hx-target="#tournament-list" hx-swap="afterbegin" class="bg-gray-800 p-6 rounded-lg border border-gray-700 mb-8 space-y-4">
+    <h2 class="text-xl font-bold text-white mb-4">Create New Tournament</h2>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <input type="text" name="name" placeholder="Tournament Name" required 
+               class="bg-gray-900 border border-gray-700 p-2 rounded text-white focus:border-green-500 outline-none">
+        <input type="text" name="location" placeholder="City/Venue (e.g., Belgrade)" required 
+               class="bg-gray-900 border border-gray-700 p-2 rounded text-white focus:border-green-500 outline-none">
     </div>
-    <div class="flex items-center gap-2 mt-6">
-        <input type="checkbox" name="is_public" id="is_public" value="true" class="w-4 h-4 accent-green-500">
-        <label for="is_public" class="text-sm text-gray-300">Make this tournament public</label>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <input type="text" name="address" placeholder="Full Address" 
+               class="bg-gray-900 border border-gray-700 p-2 rounded text-white focus:border-green-500 outline-none">
+        <input type="datetime-local" name="start_time" required 
+               class="bg-gray-900 border border-gray-700 p-2 rounded text-white focus:border-green-500 outline-none">
     </div>
-    <div class="grid grid-cols-2 gap-4">
-    <input type="number" name="entry_fee" placeholder="Entry Fee (e.g. 500)" class="bg-gray-900 border border-gray-700 p-2 rounded text-white">
-    <input type="number" name="prize_pool" placeholder="Prize Pool" class="bg-gray-900 border border-gray-700 p-2 rounded text-white">
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="flex flex-col">
+            <label class="text-xs text-gray-500 mb-1 ml-1">Entrance Fee (RSD)</label>
+            <input type="number" name="entry_fee" placeholder="0 for Free" 
+                   class="bg-gray-900 border border-gray-700 p-2 rounded text-white focus:border-green-500 outline-none">
+        </div>
+        <div class="flex flex-col">
+            <label class="text-xs text-gray-500 mb-1 ml-1">Prize Pool (RSD)</label>
+            <input type="number" name="prize_pool" placeholder="0 for Friendly" 
+                   class="bg-gray-900 border border-gray-700 p-2 rounded text-white focus:border-green-500 outline-none">
+        </div>
     </div>
-    <div class="grid grid-cols-2 gap-4">
-        <input type="number" name="max_participants" placeholder="Max Participants" class="bg-gray-900 border border-gray-700 p-2 rounded text-white">
-        <input type="text" name="contact_info" placeholder="Contact (Email/Phone)" class="bg-gray-900 border border-gray-700 p-2 rounded text-white">
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <input type="number" name="max_participants" placeholder="Max Participants (0 for unlimited)" 
+               class="bg-gray-900 border border-gray-700 p-2 rounded text-white focus:border-green-500 outline-none">
+        <input type="text" name="contact_info" placeholder="Contact (Email/Phone)" 
+               class="bg-gray-900 border border-gray-700 p-2 rounded text-white focus:border-green-500 outline-none">
     </div>
-    <textarea name="description" placeholder="Tournament Rules/Description" class="w-full bg-gray-900 border border-gray-700 p-2 rounded text-white h-24"></textarea>
-    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded font-bold transition-colors">
-        Create
+
+    <textarea name="description" placeholder="Tournament Rules or Friendly Notes (e.g., 'Winner gets dinner!')" 
+              class="w-full bg-gray-900 border border-gray-700 p-2 rounded text-white h-24 focus:border-green-500 outline-none"></textarea>
+
+    <div class="flex items-center gap-2">
+        <input type="checkbox" name="is_public" id="is_public" class="w-4 h-4 accent-green-500">
+        <label for="is_public" class="text-gray-300 text-sm italic">List this tournament on the public Explore page</label>
+    </div>
+
+    <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 rounded transition-colors">
+        Create Tournament
     </button>
 </form>
 
