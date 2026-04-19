@@ -3,6 +3,7 @@ package handlers
 import (
 	"html/template"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/opentaikai/app/internal/database"
@@ -42,22 +43,41 @@ func CreateTournament(w http.ResponseWriter, r *http.Request) {
 		startTime = time.Now() // Fallback if parsing fails
 	}
 
+	entryFee, _ := strconv.Atoi(r.FormValue("entry_fee"))
+	prizePool, _ := strconv.Atoi(r.FormValue("prize_pool"))
+	maxParts, _ := strconv.Atoi(r.FormValue("max_participants"))
+
 	// Save to database
 	tournament := models.Tournament{
-		Name:           name,
-		Location:       location,
-		Address:        r.FormValue("address"),
-		StartTime:      startTime,
-		IsPublic:       r.FormValue("is_public") == "true",
-		OrganizationID: orgID,
-		CreatedBy:      userID,
+		Name:            name,
+		Location:        location,
+		Address:         r.FormValue("address"),
+		StartTime:       startTime,
+		IsPublic:        r.FormValue("is_public") == "on",
+		EntryFee:        entryFee,
+		PrizePool:       prizePool,
+		MaxParticipants: maxParts,
+		ContactInfo:     r.FormValue("contact_info"),
+		Description:     r.FormValue("description"),
+		OrganizationID:  orgID,
+		CreatedBy:       userID,
 	}
-	database.DB.Create(&tournament)
 
-	// Return ONLY the tournament card fragment
-	// This prevents reloading the whole page.
-	tmpl := template.Must(template.ParseFiles("templates/index.html"))
-	tmpl.ExecuteTemplate(w, "tournament-card", tournament)
+	if err := database.DB.Create(&tournament).Error; err != nil {
+		http.Error(w, "Database error", http.StatusInternalServerError)
+		return
+	}
+
+	tmpl, err := template.ParseFiles("templates/partials/tournament-card.html")
+	if err != nil {
+		http.Error(w, "Template error: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	err = tmpl.ExecuteTemplate(w, "tournament-card", tournament)
+	if err != nil {
+		http.Error(w, "Execution error: "+err.Error(), http.StatusInternalServerError)
+	}
 }
 
 // ListTournaments fetches tournaments for the user's organization and renders the dashboard.
