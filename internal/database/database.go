@@ -38,7 +38,7 @@ func Init() {
 func InitTestDB() {
 	var err error
 	// In-memory database for isolated, fast testing
-	DB, err = gorm.Open(sqlite.Open("file::memory:?cache=shared"), &gorm.Config{})
+	DB, err = gorm.Open(sqlite.Open("file::memory:"), &gorm.Config{})
 	if err != nil {
 		log.Fatal("Failed to connect to test database:", err)
 	}
