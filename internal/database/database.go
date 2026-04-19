@@ -3,6 +3,7 @@ package database
 import (
 	"log"
 
+	"github.com/alexedwards/scs/v2"
 	"github.com/opentaikai/app/internal/models"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
@@ -31,4 +32,26 @@ func Init() {
 	if err != nil {
 		log.Fatal("Migration failed:", err)
 	}
+}
+
+// InitTestDB initializes an in-memory SQLite database for unit tests.
+func InitTestDB() {
+	var err error
+	// In-memory database for isolated, fast testing
+	DB, err = gorm.Open(sqlite.Open("file::memory:?cache=shared"), &gorm.Config{})
+	if err != nil {
+		log.Fatal("Failed to connect to test database:", err)
+	}
+
+	// Initialize SessionManager for tests to prevent nil pointer panic
+	if SessionManager == nil {
+		SessionManager = scs.New()
+	}
+
+	// Sync schema for the test instance
+	DB.AutoMigrate(
+		&models.Organization{},
+		&models.User{},
+		&models.Tournament{},
+	)
 }
