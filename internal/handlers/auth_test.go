@@ -36,6 +36,51 @@ func newTestRequest(method, target string, form url.Values) *http.Request {
 	return req.WithContext(ctx)
 }
 
+func TestHandleRegister_Success(t *testing.T) {
+	database.InitTestDB()
+
+	form := url.Values{}
+	form.Add("organization_name", "Orlando Taikai Club")
+	form.Add("email", "admin@example.com")
+	form.Add("password", "strong_password123")
+
+	req := newTestRequest("POST", "/register", form)
+	rr := httptest.NewRecorder()
+
+	HandleRegister(rr, req)
+
+	if rr.Code != http.StatusSeeOther {
+		t.Errorf("expected status 303 See Other, got %v", rr.Code)
+	}
+
+	// Verify organization was created in the database
+	var org models.Organization
+	if err := database.DB.Where("name = ?", "Orlando Taikai Club").First(&org).Error; err != nil {
+		t.Errorf("organization was not created in database: %v", err)
+	}
+
+	// Verify user was created and linked to the organization
+	var user models.User
+	if err := database.DB.Where("email = ?", "admin@example.com").First(&user).Error; err != nil {
+		t.Errorf("user was not created in database: %v", err)
+	}
+
+	if user.OrganizationID != org.ID {
+		t.Errorf("expected user to be linked to org ID %d, got %d", org.ID, user.OrganizationID)
+	}
+
+	// Verify session data was set correctly
+	sessionUserID := database.SessionManager.Get(req.Context(), "userID")
+	if sessionUserID != user.ID {
+		t.Errorf("expected session userID %v, got %v", user.ID, sessionUserID)
+	}
+
+	sessionOrgID := database.SessionManager.Get(req.Context(), "organizationID")
+	if sessionOrgID != org.ID {
+		t.Errorf("expected session organizationID %v, got %v", org.ID, sessionOrgID)
+	}
+}
+
 func TestHandleLogin_Success(t *testing.T) {
 	database.InitTestDB() // Refresh DB for isolation
 	email, password := "example@example.com", "correct_password"
