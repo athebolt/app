@@ -37,3 +37,6 @@ go.work.sum
 
 /bin/
 /build/
+
+# log files
+*.log
